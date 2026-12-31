@@ -19,6 +19,7 @@ export async function openPostgresStore(connectionString) {
     );
     CREATE INDEX IF NOT EXISTS rtc_files_room ON rtc_files(room);
     CREATE TABLE IF NOT EXISTS rtc_blobs (storage text PRIMARY KEY, bytes bytea NOT NULL);
+    ALTER TABLE rtc_rooms ADD COLUMN IF NOT EXISTS messages jsonb NOT NULL DEFAULT '[]';
   `);
   const one = async (sql, args) => (await pool.query(sql, args)).rows[0] || null;
   return {
@@ -33,6 +34,9 @@ export async function openPostgresStore(connectionString) {
       await pool.query(`UPDATE rtc_rooms SET strokes=(CASE WHEN jsonb_array_length(strokes)>=2000 THEN strokes-0 ELSE strokes END) || jsonb_build_array($2::jsonb) WHERE code=$1`, [code, JSON.stringify(stroke)]);
     },
     async clearBoard(code) { await pool.query("UPDATE rtc_rooms SET strokes='[]'::jsonb WHERE code=$1", [code]); },
+    async message(code, message) {
+      await pool.query(`UPDATE rtc_rooms SET messages=(CASE WHEN jsonb_array_length(messages)>=200 THEN messages-0 ELSE messages END) || jsonb_build_array($2::jsonb) WHERE code=$1`, [code, JSON.stringify(message)]);
+    },
     createFile: f => one(`INSERT INTO rtc_files(id,room,uploader,storage,name,size) VALUES($1,$2,$3,$4,$5,$6) RETURNING ${fileColumns}`, [id(), f.room, f.uploader, f.storage, f.name, f.size]),
     async listFiles(room) { return (await pool.query(`SELECT ${fileColumns} FROM rtc_files WHERE room=$1 ORDER BY created_at DESC`, [room])).rows; },
     findFile: fileId => one(`SELECT ${fileColumns} FROM rtc_files WHERE id=$1`, [fileId]),

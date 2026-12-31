@@ -109,3 +109,70 @@ body {
 @media (max-width: 900px) {
   .meeting-panel { border-top-color: #d9e4f2; }
 }
+
+/* Keep the shared canvas large while participants remain visible. */
+.meeting-body.panel-board, .meeting-body.panel-files {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(210px, 25%);
+  align-items: start;
+}
+.panel-board .meeting-panel, .panel-files .meeting-panel {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  padding: 24px;
+  background: #fff;
+  border-right: 1px solid #d9e4f2;
+}
+.panel-board .stage, .panel-files .stage {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 16px;
+}
+.panel-board .video-grid, .panel-files .video-grid { grid-template-columns: 1fr; }
+.panel-board .video-tile, .panel-files .video-tile { min-height: 105px; }
+.panel-board .stage-heading h1, .panel-files .stage-heading h1 { font-size: 19px; }
+.panel-board .stage-heading .eyebrow, .panel-files .stage-heading .eyebrow { font-size: 9px; }
+.whiteboard { border: 1px solid #d6e0ef; }
+.whiteboard canvas { max-width: calc(65vh * 1.714286); margin-inline: auto; }
+.board-tools { flex-wrap: wrap; }
+.refresh-files { margin-left: 8px; }
+.enable-sound {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #fff;
+  color: #34476a;
+  border-radius: 8px;
+  box-shadow: 0 3px 10px #26354f33;
+  font-size: 12px;
+  font-weight: 650;
+}
+.panel-chat .meeting-panel { display: flex; flex-direction: column; min-height: 400px; }
+.chat-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.chat-messages { flex: 1; min-height: 180px; max-height: 55vh; overflow-y: auto; padding: 4px; }
+.chat-message { background: #edf3fc; color: #26354f; border-radius: 12px; padding: 10px 12px; margin: 8px 20px 8px 0; }
+.chat-message.own { background: #e7e8ff; margin: 8px 0 8px 20px; }
+.chat-message small { color: #526481; font-size: 11px; margin-bottom: 4px; }
+.chat-message p { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+.chat-form { gap: 8px; margin-top: 12px; }
+.chat-form textarea { resize: vertical; min-height: 70px; max-height: 180px; width: 100%; border: 1px solid #cdd9eb; border-radius: 10px; padding: 10px; font: inherit; color: #26354f; }
+.chat-form textarea:focus-visible { outline: 3px solid #a394ff; outline-offset: 2px; }
+.chat-form .primary { justify-self: end; }
+@media (max-width: 900px) {
+  .meeting-body.panel-board, .meeting-body.panel-files { display: flex; flex-direction: column; }
+  .panel-board .meeting-panel, .panel-files .meeting-panel { order: -1; border-right: 0; border-bottom: 1px solid #d9e4f2; padding: 16px; }
+  .panel-board .stage, .panel-files .stage { width: 100%; }
+  .panel-board .video-grid, .panel-files .video-grid { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); }
+  .panel-chat .meeting-panel { order: -1; }
+}
+@media (max-width: 380px) {
+  .meeting-toolbar .control { min-width: 36px; padding-inline: 2px; }
+  .meeting-toolbar .toolbar-divider { display: none; }
+}

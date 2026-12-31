@@ -4,19 +4,25 @@ import { api } from './api';
 export function useMeeting(code, token) {
   const [local, setLocal] = useState(null);
   const [peers, setPeers] = useState({});
-  const [mic, setMic] = useState(true);
-  const [camera, setCamera] = useState(true);
+  const [mic, setMic] = useState(false);
+  const [camera, setCamera] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [status, setStatus] = useState('Connecting');
   const [error, setError] = useState('');
   const [strokes, setStrokes] = useState([]);
   const [files, setFiles] = useState([]);
+  const [messages, setMessages] = useState([]);
+  const [fileError, setFileError] = useState('');
+  const [filesLoading, setFilesLoading] = useState(false);
   const socket = useRef(null), media = useRef(null), screen = useRef(null);
   const connections = useRef(new Map()), pending = useRef(new Map()), ice = useRef([]);
   const fail = useCallback(e => setError(e.message || String(e)), []);
   const refreshFiles = useCallback(async () => {
-    try { setFiles((await api('/rooms/' + code + '/files', { token })).files); } catch (e) { fail(e); }
-  }, [code, token, fail]);
+    setFilesLoading(true);
+    try { setFiles((await api('/rooms/' + code + '/files', { token })).files); setFileError(''); return true; }
+    catch (e) { setFileError(e.message); return false; }
+    finally { setFilesLoading(false); }
+  }, [code, token]);
   useEffect(() => {
     let disposed = false;
     const closePeer = id => {
@@ -24,7 +30,9 @@ export function useMeeting(code, token) {
       connections.current.delete(id); pending.current.delete(id);
       setPeers(old => { const copy = { ...old }; delete copy[id]; return copy; });
     };
-    const ensurePeer = (id, name) => {
+    const outgoing = kind => kind === 'video' && screen.current
+      ? screen.current.getVideoTracks()[0] : media.current?.getTracks().find(t => t.kind === kind) || null;
+    const ensurePeer = (id, name, initiate = false) => {
       if (connections.current.has(id)) {
         if (name) setPeers(old => ({ ...old, [id]: { ...old[id], name } }));
         return connections.current.get(id);
@@ -32,43 +40,27 @@ export function useMeeting(code, token) {
       const pc = new RTCPeerConnection({ iceServers: ice.current });
       connections.current.set(id, pc);
       if (name) setPeers(old => ({ ...old, [id]: { ...old[id], name } }));
-      const stream = media.current;
-      if (stream) for (const track of stream.getTracks()) {
-        const outgoing = track.kind === 'video' && screen.current ? screen.current.getVideoTracks()[0] : track;
-        pc.addTrack(outgoing, stream);
-      }
-      for (const kind of ['audio', 'video']) {
-        if (!stream?.getTracks().some(t => t.kind === kind)) pc.addTransceiver(kind, { direction: 'sendrecv' });
+      if (initiate) for (const kind of ['audio', 'video']) {
+        const track = outgoing(kind);
+        pc.addTransceiver(track || kind, { direction: 'sendrecv', streams: media.current ? [media.current] : [] });
       }
       pc.onicecandidate = e => { if (e.candidate) socket.current?.emit('signal', { to: id, signal: { candidate: e.candidate.toJSON() } }); };
       const remote = new MediaStream();
       pc.ontrack = e => {
         if (!remote.getTracks().some(t => t.id === e.track.id)) remote.addTrack(e.track);
-        setPeers(old => ({ ...old, [id]: { ...old[id], stream: remote } }));
+        setPeers(old => ({ ...old, [id]: { ...old[id], stream: new MediaStream(remote.getTracks()) } }));
       };
       pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') fail(new Error('A peer connection failed. Check your network or TURN configuration.')); };
       return pc;
     };
     const sendOffer = async (id, name) => {
-      const pc = ensurePeer(id, name);
+      const pc = ensurePeer(id, name, true);
       await pc.setLocalDescription(await pc.createOffer());
       socket.current?.emit('signal', { to: id, signal: { description: pc.localDescription.toJSON() } });
     };
     async function start() {
       try {
-        let stream;
-        try {
-          if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera and microphone require HTTPS or localhost.');
-          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        } catch {
-          stream = new MediaStream();
-          if (!disposed) {
-            setMic(false); setCamera(false);
-            fail(new Error('Camera or microphone unavailable. You can still use the shared board and files.'));
-          }
-        }
-        if (disposed) { stream.getTracks().forEach(t => t.stop()); return; }
-        media.current = stream; setLocal(stream);
+        media.current = new MediaStream(); setLocal(media.current);
         const config = await api('/ice', { token });
         if (disposed) return;
         ice.current = config.iceServers;
@@ -78,7 +70,7 @@ export function useMeeting(code, token) {
           s.emit('room:join', code, async result => {
             if (disposed) return;
             if (result.error) { fail(new Error(result.error)); setStatus('Disconnected'); s.disconnect(); return; }
-            setStatus('Connected'); setStrokes(result.strokes || []);
+            setStatus('Connected'); setStrokes(result.strokes || []); setMessages(result.messages || []);
             refreshFiles();
             for (const p of result.peers) { try { await sendOffer(p.id, p.name); } catch (e) { fail(e); } }
           });
@@ -98,6 +90,12 @@ export function useMeeting(code, token) {
               for (const candidate of pending.current.get(from) || []) await pc.addIceCandidate(candidate);
               pending.current.delete(from);
               if (signal.description.type === 'offer') {
+                for (const transceiver of pc.getTransceivers()) {
+                  const kind = transceiver.receiver.track.kind;
+                  if (!['audio', 'video'].includes(kind)) continue;
+                  transceiver.direction = 'sendrecv';
+                  await transceiver.sender.replaceTrack(outgoing(kind));
+                }
                 await pc.setLocalDescription(await pc.createAnswer());
                 s.emit('signal', { to: from, signal: { description: pc.localDescription.toJSON() } });
               }
@@ -107,10 +105,43 @@ export function useMeeting(code, token) {
             }
           } catch (e) { fail(e); }
         });
-        s.on('board:stroke', stroke => setStrokes(old => [...old, stroke].slice(-2000)));
+        s.on('board:stroke', stroke => setStrokes(old => stroke.id && old.some(s => s.id === stroke.id)
+          ? old : [...old, stroke].slice(-2000)));
         s.on('board:cleared', () => setStrokes([]));
         s.on('files:changed', refreshFiles);
+        s.on('chat:message', message => setMessages(old => old.some(m => m.id === message.id)
+          ? old : [...old, message].slice(-200)));
         s.connect();
+        // Collaboration can start while the browser is asking for media permission.
+        const acquire = async () => {
+          if (!navigator.mediaDevices?.getUserMedia) {
+            fail(new Error('Camera and microphone require HTTPS or localhost.')); return;
+          }
+          let tracks = [];
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            tracks = stream.getTracks();
+          } catch {
+            const results = await Promise.allSettled([
+              navigator.mediaDevices.getUserMedia({ audio: true }),
+              navigator.mediaDevices.getUserMedia({ video: true })
+            ]);
+            tracks = results.flatMap(r => r.status === 'fulfilled' ? r.value.getTracks() : []);
+          }
+          if (disposed) { tracks.forEach(t => t.stop()); return; }
+          media.current = new MediaStream(tracks);
+          if (!screen.current) setLocal(media.current);
+          setMic(tracks.some(t => t.kind === 'audio'));
+          setCamera(tracks.some(t => t.kind === 'video'));
+          for (const pc of connections.current.values()) for (const t of pc.getTransceivers()) {
+            const kind = t.receiver.track.kind;
+            if (kind === 'audio' || (kind === 'video' && !screen.current)) {
+              await t.sender.replaceTrack(outgoing(kind));
+            }
+          }
+          if (!tracks.length) fail(new Error('Camera and microphone unavailable. You can still use the board and files.'));
+        };
+        acquire().catch(e => { if (!disposed) fail(e); });
       } catch (e) { if (!disposed) { fail(e); setStatus('Unable to connect'); } }
     }
     start();
@@ -124,14 +155,27 @@ export function useMeeting(code, token) {
       media.current = null; screen.current = null;
     };
   }, [code, token, fail, refreshFiles]);
-  const toggleMic = () => {
-    const track = media.current?.getAudioTracks()[0];
-    if (track) { track.enabled = !track.enabled; setMic(track.enabled); }
+  const toggleDevice = async kind => {
+    const update = kind === 'audio' ? setMic : setCamera;
+    let track = media.current?.getTracks().find(t => t.kind === kind && t.readyState === 'live');
+    if (track) { track.enabled = !track.enabled; update(track.enabled); return; }
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Media devices require HTTPS or localhost.');
+      const acquired = await navigator.mediaDevices.getUserMedia(kind === 'audio' ? { audio: true } : { video: true });
+      track = acquired.getTracks().find(t => t.kind === kind);
+      if (!track || !media.current) { acquired.getTracks().forEach(t => t.stop()); return; }
+      const tracks = media.current.getTracks().filter(t => t.kind !== kind);
+      media.current = new MediaStream([...tracks, track]);
+      if (!screen.current) setLocal(media.current);
+      for (const pc of connections.current.values()) {
+        const sender = pc.getTransceivers().find(t => t.receiver.track.kind === kind)?.sender;
+        if (sender && !(kind === 'video' && screen.current)) await sender.replaceTrack(track);
+      }
+      update(true);
+    } catch { fail(new Error((kind === 'audio' ? 'Microphone' : 'Camera') + ' access was denied or unavailable. Check browser permissions and try again.')); }
   };
-  const toggleCamera = () => {
-    const track = media.current?.getVideoTracks()[0];
-    if (track) { track.enabled = !track.enabled; setCamera(track.enabled); }
-  };
+  const toggleMic = () => toggleDevice('audio');
+  const toggleCamera = () => toggleDevice('video');
   const replaceVideo = async track => {
     for (const pc of connections.current.values()) {
       const sender = pc.getTransceivers().find(t => t.receiver.track.kind === 'video')?.sender;
@@ -157,9 +201,23 @@ export function useMeeting(code, token) {
     } catch (e) { fail(e); }
   };
   const draw = stroke => {
-    if (!socket.current?.connected) return;
-    socket.current.emit('board:stroke', stroke);
+    if (!socket.current?.connected) { fail(new Error('Reconnect to the meeting to draw.')); return; }
+    const segment = { ...stroke, id: crypto.randomUUID() };
+    setStrokes(old => [...old, segment].slice(-2000));
+    socket.current.timeout(20000).emit('board:stroke', segment, (err, result) => {
+      if (err || result?.error) {
+        setStrokes(old => old.filter(s => s.id !== segment.id));
+        fail(new Error(result?.error || 'Drawing could not be saved. Check your connection.'));
+      }
+    });
   };
   const clear = () => socket.current?.emit('board:clear');
-  return { local, peers, mic, camera, sharing, status, error, setError, strokes, files, refreshFiles, toggleMic, toggleCamera, toggleShare, draw, clear };
+  const sendMessage = text => new Promise((resolve, reject) => {
+    if (!socket.current?.connected) return reject(new Error('Reconnect to the meeting to send messages.'));
+    socket.current.timeout(15000).emit('chat:send', text, (err, result) => {
+      if (err || result?.error) reject(new Error(result?.error || 'Message could not be sent. Please try again.'));
+      else resolve();
+    });
+  });
+  return { local, peers, mic, camera, sharing, status, error, setError, strokes, files, fileError, filesLoading, messages, sendMessage, refreshFiles, toggleMic, toggleCamera, toggleShare, draw, clear };
 }

@@ -23,7 +23,7 @@ function App() {
   const [checking, setChecking] = useState(!!session);
   const [page, setPage] = useState('Overview');
   const [modal, setModal] = useState('');
-  const [room, setRoom] = useState('');
+  const [room, setRoom] = useState(() => sessionStorage.getItem('relay-active-room') || '');
   const [history, setHistory] = useState([]);
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
@@ -36,7 +36,7 @@ function App() {
         setHistory(readHistory(user.id)); setChecking(false);
         if (new URLSearchParams(location.search).get('room')) setModal('join');
       }
-    }).catch(() => { if (active) { sessionStorage.removeItem('relay-session'); setSession(null); setChecking(false); } });
+    }).catch(() => { if (active) { sessionStorage.removeItem('relay-session'); sessionStorage.removeItem('relay-active-room'); setRoom(''); setSession(null); setChecking(false); } });
     return () => { active = false; };
   }, [session]);
   useEffect(() => { if (!notice) return; const t = setTimeout(() => setNotice(''), 4500); return () => clearTimeout(t); }, [notice]);
@@ -45,11 +45,11 @@ function App() {
     const invite = new URLSearchParams(location.search).get('room');
     if (invite) setModal('join');
   };
-  const signOut = () => { sessionStorage.removeItem('relay-session'); setSession(null); setRoom(''); setModal(''); setHistory([]); setPage('Overview'); };
+  const signOut = () => { sessionStorage.removeItem('relay-session'); sessionStorage.removeItem('relay-active-room'); setSession(null); setRoom(''); setModal(''); setHistory([]); setPage('Overview'); };
   const enter = code => {
     const next = [{ code, date: new Date().toISOString() }, ...history.filter(h => h.code !== code)].slice(0, 30);
     setHistory(next); localStorage.setItem('relay-history-' + session.user.id, JSON.stringify(next));
-    setRoom(code); setModal(''); setMenu(false);
+    sessionStorage.setItem('relay-active-room', code); setRoom(code); setModal(''); setMenu(false);
     if (location.search) window.history.replaceState({}, '', location.pathname);
   };
   const create = async () => {
@@ -64,7 +64,7 @@ function App() {
   };
   if (checking) return <div className="loading">Opening your workspace…</div>;
   if (!session) return <Auth onSuccess={signedIn}/>;
-  if (room) return <Meeting code={room} session={session} onLeave={() => { setRoom(''); setPage('Overview'); }} notify={setNotice}/>;
+  if (room) return <Meeting code={room} session={session} onLeave={() => { sessionStorage.removeItem('relay-active-room'); setRoom(''); setPage('Overview'); }} notify={setNotice}/>;
   const nav = (name, Icon) => <button className={'nav-item ' + (page === name ? 'active' : '')} onClick={() => { setPage(name); setMenu(false); }}><Icon size={19}/>{name}</button>;
   return <div className="app-shell">
     <aside className={'sidebar ' + (menu ? 'sidebar-open' : '')}>

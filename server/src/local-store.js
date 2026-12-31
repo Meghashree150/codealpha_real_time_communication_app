@@ -45,6 +45,10 @@ export async function openLocalStore(directory = path.join(root, 'server', 'data
       r.strokes.push(stroke); r.strokes = r.strokes.slice(-2000);
     }),
     clearBoard: code => mutate(s => { s.rooms.find(r => r.code === code).strokes = []; }),
+    message: (code, message) => mutate(s => {
+      const room = s.rooms.find(r => r.code === code);
+      room.messages = [...(room.messages || []), message].slice(-200);
+    }),
     createFile: data => mutate(s => {
       const f = { ...data, id: id(), createdAt: new Date().toISOString() }; s.files.push(f); return f;
     }),

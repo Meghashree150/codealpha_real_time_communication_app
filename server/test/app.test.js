@@ -22,6 +22,7 @@ function testStore() {
     async addMember(code, id) { const r = rooms.find(r => r.code === code); if (r && !r.members.includes(id)) r.members.push(id); return r; },
     async stroke(code, s) { rooms.find(r => r.code === code).strokes.push(s); },
     async clearBoard(code) { rooms.find(r => r.code === code).strokes = []; },
+    async message(code, message) { const r = rooms.find(r => r.code === code); (r.messages ||= []).push(message); },
     async createFile(data) { const f = { ...data, id: randomUUID() }; files.push(f); return f; },
     async listFiles(code) { return files.filter(f => f.room === code); },
     async findFile(id) { return files.find(f => f.id === id); }
@@ -94,6 +95,17 @@ test('socket authentication and whiteboard synchronization', async () => {
     const received = new Promise(resolve => y.once('board:stroke', resolve));
     x.emit('board:stroke', stroke);
     assert.deepEqual(await received, stroke);
+    const chat = new Promise(resolve => x.once('chat:message', resolve));
+    const sent = new Promise(resolve => y.emit('chat:send', 'Hello from guest', resolve));
+    assert.equal((await sent).ok, true);
+    const message = await chat;
+    assert.equal(message.text, 'Hello from guest');
+    assert.equal(message.name, 'Bob');
+    const reply = new Promise(resolve => y.once('chat:message', resolve));
+    x.emit('chat:send', 'Hello from host');
+    assert.equal((await reply).text, 'Hello from host');
+    const invalid = await new Promise(resolve => x.emit('chat:send', '   ', resolve));
+    assert.ok(invalid.error);
   } finally { x.close(); y.close(); }
 });
 test('file encryption authenticates the ciphertext', () => {

@@ -5,7 +5,7 @@ const userSchema = new mongoose.Schema({
 }, { timestamps: true });
 const roomSchema = new mongoose.Schema({
   code: { type: String, required: true, unique: true }, owner: { type: String, required: true },
-  members: [String], strokes: [mongoose.Schema.Types.Mixed]
+  members: [String], strokes: [mongoose.Schema.Types.Mixed], messages: [mongoose.Schema.Types.Mixed]
 }, { timestamps: true });
 const fileSchema = new mongoose.Schema({
   room: { type: String, required: true, index: true }, uploader: String, storage: String,
@@ -24,6 +24,7 @@ export const mongoStore = {
   async addMember(code, id) { return plain(await Room.findOneAndUpdate({ code }, { $addToSet: { members: id } }, { new: true })); },
   async stroke(code, stroke) { await Room.updateOne({ code }, { $push: { strokes: { $each: [stroke], $slice: -2000 } } }); },
   async clearBoard(code) { await Room.updateOne({ code }, { $set: { strokes: [] } }); },
+  async message(code, message) { await Room.updateOne({ code }, { $push: { messages: { $each: [message], $slice: -200 } } }); },
   async createFile(data) { return plain(await File.create(data)); },
   async listFiles(room) { return (await File.find({ room }).sort({ createdAt: -1 })).map(plain); },
   async findFile(id) { if (!mongoose.isValidObjectId(id)) return null; return plain(await File.findById(id)); }
