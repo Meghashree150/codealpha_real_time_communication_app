@@ -1,0 +1,379 @@
+/* Workspace design */
+:root {
+  color: #242944;
+  background: #f4f6fc;
+}
+body {
+  background: radial-gradient(ellipse at 90% 0%, #e8edff 0, transparent 42%), #f4f6fc;
+}
+.sidebar {
+  background: linear-gradient(165deg, #20243e 0%, #171a30 52%, #14172a 100%);
+  border-right: 1px solid #303653;
+}
+.brand-mark {
+  background: linear-gradient(145deg, #a48cff, #6750e4 58%, #4e79dc);
+  box-shadow: 0 5px 16px #725cf24a, inset 0 1px #ffffff45;
+}
+.nav-item.active {
+  background: linear-gradient(90deg, #413864, #31324f);
+  color: #e6ddff;
+  box-shadow: inset 3px 0 #ab96ff;
+}
+.topbar {
+  background: #ffffffdc;
+  border-bottom-color: #e1e5f2;
+}
+.content {
+  max-width: 1380px;
+}
+.dashboard-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+.dashboard-heading h1 {
+  margin: 7px 0 5px;
+  color: #222640;
+  font-size: clamp(30px, 3.25vw, 45px);
+  line-height: 1.12;
+  letter-spacing: -2px;
+  font-weight: 740;
+}
+.dashboard-heading p, .toolkit-heading p {
+  color: #707791;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.date-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 9px 13px;
+  border: 1px solid #dce2f2;
+  border-radius: 30px;
+  color: #555e80;
+  background: #ffffffc7;
+  font-size: 12px;
+  font-weight: 650;
+}
+.date-chip svg { color: #765be5; }
+.studio-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 298px;
+  border: 1px solid #646ab2;
+  border-radius: 24px;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 85% 8%, #647bdb 0, transparent 45%),
+    radial-gradient(ellipse at 50% 120%, #5147a9 0, transparent 50%),
+    linear-gradient(115deg, #22264f 0%, #353578 54%, #4558a2 100%);
+  box-shadow: 0 14px 28px #35408028;
+}
+.studio-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .2;
+  background-image: radial-gradient(#c3caff 1px, transparent 1px);
+  background-size: 19px 19px;
+  mask-image: linear-gradient(90deg, transparent 28%, #000);
+}
+.studio-copy {
+  padding: 32px 38px;
+  width: 55%;
+  position: relative;
+  z-index: 1;
+}
+.studio-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border: 1px solid #a9b6ff55;
+  border-radius: 30px;
+  background: #b9c5ff1c;
+  color: #d9e0ff;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 750;
+}
+.studio-kicker svg { color: #92efdb; }
+.studio-copy h2 {
+  margin: 15px 0 9px;
+  color: #fff;
+  font-size: clamp(29px, 3.15vw, 46px);
+  line-height: 1.09;
+  letter-spacing: -1.9px;
+  font-weight: 750;
+}
+.studio-copy p {
+  max-width: 420px;
+  color: #d7dcf7;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.studio-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 21px;
+  padding: 12px 16px;
+  border-radius: 11px;
+  background: #fff;
+  color: #34305e;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px #15193655;
+  transition: transform .16s, background .16s;
+}
+.studio-button:hover { background: #e9e9ff; transform: translateY(-2px); }
+.studio-button svg:last-child { margin-left: 5px; color: #7055d9; }
+.studio-art {
+  display: block;
+  width: 44%;
+  max-width: 480px;
+  height: auto;
+  margin-right: 3%;
+  flex-shrink: 0;
+  overflow: visible;
+}
+.dashboard-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(225px, 28%);
+  gap: 22px;
+  align-items: start;
+  margin-top: 30px;
+}
+.dashboard-activity { min-width: 0; }
+.dashboard-section-title h2, .toolkit-heading h2 {
+  margin: 3px 0 0;
+  color: #242944;
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -.9px;
+  font-weight: 720;
+}
+.dashboard-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.dashboard-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 17px 15px;
+  text-align: left;
+  border: 1px solid #dfe4f1;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 13px #272f5b09;
+  transition: transform .16s, border-color .16s, box-shadow .16s;
+}
+.dashboard-action:hover {
+  transform: translateY(-2px);
+  border-color: #aca0ed;
+  box-shadow: 0 8px 19px #3d39831a;
+}
+.tool-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 13px;
+}
+.tool-icon.violet { color: #6544d2; background: #eee8ff; }
+.tool-icon.mint { color: #108577; background: #dbf5ed; }
+.tool-icon.blue { color: #3668c8; background: #e4edff; }
+.tool-icon.amber { color: #a26217; background: #fff0d7; }
+.dashboard-action strong, .toolkit-item strong {
+  display: block;
+  color: #2c304b;
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.dashboard-action small, .toolkit-item small {
+  margin-top: 3px;
+  color: #777e97;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.action-arrow {
+  margin-left: auto;
+  color: #929bb8;
+}
+.activity-title {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 29px 0 13px;
+}
+.dashboard-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #6248ce;
+  font-size: 13px;
+  font-weight: 700;
+}
+.dashboard-link:hover { text-decoration: underline; }
+.toolkit-card {
+  padding: 21px 19px 16px;
+  border: 1px solid #dfe4f1;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 16px #272f5b0a;
+}
+.toolkit-heading h2 { font-size: 22px; }
+.toolkit-heading p { font-size: 13px; margin-top: 4px; }
+.toolkit-list { display: grid; gap: 3px; margin-top: 14px; }
+.toolkit-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 0;
+}
+.toolkit-item .tool-icon { width: 38px; height: 38px; border-radius: 11px; }
+.toolkit-item strong { font-size: 14px; }
+.toolkit-item small { font-size: 12px; }
+.toolkit-security {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 13px;
+  border-top: 1px solid #e9ecf5;
+  color: #258573;
+  font-size: 11px;
+  font-weight: 650;
+}
+.empty, .history-list, .settings-panel {
+  border-color: #dfe4f1;
+  box-shadow: 0 4px 13px #272f5b09;
+}
+.auth-visual {
+  background: radial-gradient(ellipse at 80% 10%, #5b71c8, transparent 50%),
+    linear-gradient(145deg, #22244d, #39367d 60%, #4c55a7);
+}
+.auth-art { width: min(100%, 460px); margin: 12px auto 0; }
+.auth-art .studio-art { width: 100%; max-width: none; margin: 0; }
+.auth-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.auth-features span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid #b5c4ff43;
+  border-radius: 20px;
+  background: #b9c5ff14;
+  color: #e0e5ff;
+  font-size: 11px;
+  font-weight: 600;
+}
+.meeting-shell { background: #171b32; }
+.meeting-header, .meeting-toolbar { background: #20253d; }
+.meeting-header { box-shadow: 0 4px 18px #0a102633; }
+.meeting-shell .stage { background: radial-gradient(ellipse at 50% 0%, #282e50, transparent 65%); }
+.meeting-shell .video-tile {
+  border-color: #444c70;
+  border-radius: 19px;
+  box-shadow: 0 8px 24px #0a102633;
+}
+.meeting-shell .video-grid:has(> .video-tile:only-child) {
+  max-width: 880px;
+  margin-inline: auto;
+}
+.meeting-shell .meeting-toolbar {
+  gap: 10px;
+  box-shadow: 0 -5px 20px #0a102633;
+}
+.meeting-shell .control {
+  border: 1px solid #444b69;
+  background: #303651;
+  border-radius: 13px;
+}
+.meeting-shell .control.selected { background: #514581; }
+.meeting-shell .control.off { background: #49364e; }
+.meeting-shell .control.leave { background: #b6374d; border-color: #d6586b; }
+.meeting-shell .room-code strong {
+  display: inline-block;
+  padding: 5px 9px;
+  border: 1px solid #454c6d;
+  border-radius: 8px;
+  background: #262c49;
+}
+.meeting-shell .meeting-panel { background: #242942; }
+
+/* Compact laptops */
+@media (max-width: 1100px) {
+  .dashboard-columns { gap: 15px; grid-template-columns: minmax(0, 1fr) minmax(205px, 27%); }
+  .dashboard-action { padding: 14px 11px; gap: 9px; }
+  .dashboard-action .tool-icon { width: 38px; height: 38px; }
+  .dashboard-action .action-arrow { display: none; }
+  .studio-copy { padding: 28px; width: 57%; }
+}
+
+/* Tablets */
+@media (max-width: 800px) {
+  .dashboard-columns { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .toolkit-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 14px; }
+  .studio-hero { min-height: 245px; }
+  .studio-copy { padding: 22px; }
+  .studio-art { width: 41%; margin-right: 1%; }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  .dashboard-heading { align-items: start; margin-bottom: 17px; }
+  .dashboard-heading h1 { font-size: 30px; letter-spacing: -1.4px; }
+  .dashboard-heading p { font-size: 14px; }
+  .date-chip { display: none; }
+  .studio-hero { flex-direction: column; align-items: stretch; min-height: 0; border-radius: 19px; }
+  .studio-copy { width: 100%; padding: 22px 20px 0; }
+  .studio-copy h2 { font-size: 30px; letter-spacing: -1.3px; }
+  .studio-copy p { font-size: 14px; }
+  .studio-button { margin-top: 15px; }
+  .studio-art { width: min(85%, 310px); margin: 0 auto; }
+  .dashboard-columns { margin-top: 22px; }
+  .dashboard-actions { grid-template-columns: 1fr; }
+  .dashboard-action .action-arrow { display: block; }
+  .dashboard-action { padding: 13px; }
+  .dashboard-section-title h2 { font-size: 22px; }
+  .activity-title { margin-top: 24px; }
+  .toolkit-card { padding: 17px 14px; }
+  .meeting-shell .meeting-toolbar { gap: 4px; }
+  .meeting-shell .control { border-radius: 9px; }
+}
+
+@media (max-width: 370px) {
+  .toolkit-list { grid-template-columns: 1fr; }
+  .studio-art { width: 88%; }
+}
+
+@media (pointer: coarse) {
+  .studio-button, .dashboard-action { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-button, .dashboard-action { transition: none; }
+  .studio-button:hover, .dashboard-action:hover { transform: none; }
+}
