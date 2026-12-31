@@ -7,6 +7,7 @@ import { Dashboard, StudioArtwork } from './dashboard';
 import './style.css';
 import './responsive.css';
 import './dashboard.css';
+import './light.css';
 
 function Brand() {
   return <div className="brand"><span className="brand-mark"><Video size={23} strokeWidth={2.4}/></span><span className="brand-name">Real Time<span className="brand-dot">.</span><small>Communication App</small></span></div>;

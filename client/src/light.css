@@ -1,0 +1,111 @@
+/* Light workspace colors */
+:root {
+  color: #25334b;
+  background: #f5f8fd;
+  color-scheme: light;
+}
+body {
+  background: radial-gradient(ellipse at 90% 0%, #e6f2ff 0, transparent 42%), #f5f8fd;
+}
+.sidebar {
+  background: linear-gradient(165deg, #ffffff, #f1f5ff);
+  border-right: 1px solid #dce5f2;
+  color: #42536d;
+}
+.brand, .meeting-header .brand { color: #26354f; }
+.brand-name small { color: #586b87; }
+.brand-dot { color: #6c66db; }
+.brand-mark {
+  background: linear-gradient(145deg, #8274e9, #5969d8 70%, #3e8acb);
+  box-shadow: 0 5px 14px #6575c83b, inset 0 1px #ffffff55;
+}
+.side-label, .side-profile small { color: #5b6d88; }
+.nav-item, .signout { color: #42536d; }
+.nav-item:hover, .signout:hover { background: #e9effe; color: #344879; }
+.nav-item.active {
+  color: #4345a3;
+  background: linear-gradient(90deg, #e4e8ff, #ebf2ff);
+  box-shadow: inset 3px 0 #7771e0;
+}
+.side-bottom { border-color: #dce5f2; }
+.side-profile strong { color: #26354f; }
+.topbar { background: #fffffff0; border-color: #dce5f2; }
+.studio-hero {
+  color: #25334b;
+  border-color: #cbdcf2;
+  background: radial-gradient(ellipse at 88% 10%, #c2e8fa 0, transparent 48%),
+    radial-gradient(ellipse at 55% 110%, #d8d3ff 0, transparent 52%),
+    linear-gradient(115deg, #f1edff 0%, #e4eaff 55%, #d5f2f5 100%);
+  box-shadow: 0 12px 26px #56739d20;
+}
+.studio-hero::before { background-image: radial-gradient(#6b89bd 1px, transparent 1px); opacity: .22; }
+.studio-kicker, .auth-visual .hero-tag {
+  background: #ffffffa8;
+  border-color: #cbd6ee;
+  color: #454d9b;
+}
+.studio-kicker svg { color: #287f79; }
+.studio-copy h2, .auth-visual .auth-hero h1 { color: #293457; }
+.studio-copy p, .auth-visual .auth-hero p { color: #475674; }
+.studio-button {
+  background: #5559c5;
+  color: white;
+  box-shadow: 0 5px 13px #5559c53b;
+}
+.studio-button:hover { background: #454bb2; }
+.studio-button svg:last-child { color: #e1e6ff; }
+.dashboard-action, .toolkit-card, .empty, .history-list, .settings-panel {
+  border-color: #dbe5f2;
+  box-shadow: 0 5px 16px #536b9010;
+}
+.dashboard-action:hover { border-color: #a7b8e9; }
+.auth-visual {
+  color: #293457;
+  background: radial-gradient(ellipse at 85% 18%, #c6edf7, transparent 48%),
+    linear-gradient(145deg, #f1edff, #e1eaff 60%, #d9f2f1);
+}
+.auth-features span {
+  background: #ffffffa8;
+  border-color: #cbd8ee;
+  color: #405378;
+}
+.auth-foot { color: #475674; }
+.meeting-shell { background: #f1f6fc; color: #26354f; }
+.meeting-header, .meeting-toolbar, .meeting-shell .meeting-panel { background: #fff; }
+.meeting-header, .meeting-toolbar, .meeting-panel { border-color: #d9e4f2; }
+.meeting-header { box-shadow: 0 3px 14px #536b9010; }
+.meeting-header .secondary, .meeting-shell .room-code strong {
+  background: #edf2ff;
+  border-color: #d3def2;
+  color: #40518d;
+}
+.meeting-title, .toolbar-divider { border-color: #d6e0ef; }
+.meeting-title span, .room-code, .muted-text, .file-row small { color: #566a85; }
+.meeting-shell .stage { background: radial-gradient(ellipse at 50% 0%, #e0ebff, transparent 70%); }
+.stage-heading h1, .panel-heading h2 { color: #26354f; }
+.stage-heading .eyebrow { color: #5358bc; }
+.count { color: #405378; border-color: #d0def0; background: #ffffffaa; }
+.meeting-shell .video-tile {
+  background: linear-gradient(145deg, #d9e5fc, #d8f0ef);
+  border-color: #c5d5ed;
+  box-shadow: 0 7px 18px #496b9a1c;
+}
+.meeting-shell .room-code strong { border: 1px solid #d3def2; }
+.meeting-shell .control {
+  color: #34476a;
+  background: #eef3fc;
+  border-color: #d6e1f2;
+}
+.meeting-shell .control:hover, .meeting-shell .control.selected {
+  background: #e3e6ff;
+  color: #4145a3;
+}
+.meeting-shell .control.off { background: #fff0f1; color: #a52b3a; border-color: #f4cdd3; }
+.meeting-shell .control.leave { background: #b6374d; color: #fff; border-color: #b6374d; }
+.toolbar-divider { background: #d6e0ef; }
+.meeting-panel .icon-button { color: #475c7a; }
+.meeting-panel .icon-button:hover { background: #e9effa; }
+.file-row { color: #34476a; border-color: #dce5f2; }
+@media (max-width: 900px) {
+  .meeting-panel { border-top-color: #d9e4f2; }
+}
