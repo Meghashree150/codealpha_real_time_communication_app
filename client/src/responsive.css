@@ -1,0 +1,235 @@
+/* Responsive layouts for the workspace, sign-in screen and meeting room. */
+.demo-notice {
+  padding: 9px 16px;
+  background: #fff0c2;
+  color: #583900;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Wide desktop screens */
+@media (min-width: 1440px) {
+  .content {
+    padding-top: 48px;
+  }
+  .hero {
+    min-height: 310px;
+  }
+  .hero-copy {
+    padding: 38px 44px;
+  }
+  .hero-art {
+    height: 300px;
+  }
+  .hero .art-window {
+    transform: rotate(-5deg) scale(1.18);
+  }
+  .meeting-body {
+    width: 100%;
+    max-width: 1800px;
+    margin-inline: auto;
+  }
+}
+
+/* Laptop screens */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .sidebar {
+    width: 190px;
+    padding-inline: 12px;
+  }
+  .content {
+    padding-inline: 26px;
+  }
+  .topbar {
+    padding-inline: 26px;
+  }
+  .hero-copy {
+    max-width: 58%;
+    padding: 26px;
+  }
+  .hero-art {
+    width: 39%;
+  }
+  .hero .art-window {
+    transform: rotate(-5deg) scale(.85);
+  }
+}
+
+/* Tablets and compact laptops */
+@media (max-width: 900px) {
+  .sidebar {
+    display: none;
+    position: fixed;
+    z-index: 4;
+    top: 62px;
+    width: min(260px, 85vw);
+    height: calc(100dvh - 62px);
+    min-height: 0;
+    box-shadow: 8px 0 24px #17192933;
+  }
+  .sidebar-open {
+    display: flex;
+  }
+  .sidebar .brand {
+    margin-bottom: 28px;
+  }
+  .mobile-menu {
+    display: grid !important;
+  }
+  .topbar {
+    height: 62px;
+    padding-inline: 20px;
+    gap: 10px;
+  }
+  .topbar > span {
+    margin-right: auto;
+  }
+  .content {
+    padding: 28px 22px 44px;
+  }
+  .meeting-body {
+    flex-direction: column;
+  }
+  .meeting-panel {
+    width: 100%;
+    border-left: 0;
+    border-top: 1px solid #373b54;
+  }
+  .whiteboard {
+    max-width: 850px;
+    margin-inline: auto;
+  }
+}
+
+/* Phones and small tablets */
+@media (max-width: 680px) {
+  .content {
+    padding: 22px 16px 36px;
+  }
+  .hero {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+  }
+  .hero-copy {
+    max-width: 100%;
+    padding: 24px 22px 4px;
+  }
+  .hero .hero-art {
+    width: 100%;
+    height: 155px;
+  }
+  .hero .art-window {
+    transform: rotate(-5deg) scale(.68);
+  }
+  .hero .art-badge {
+    display: none;
+  }
+  .action-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .inline-actions {
+    flex-wrap: wrap;
+  }
+  .history-row {
+    flex-wrap: wrap;
+  }
+  .meeting-header .secondary {
+    white-space: nowrap;
+  }
+  .video-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    gap: 10px;
+  }
+  .video-tile {
+    min-height: 135px;
+    border-radius: 12px;
+  }
+  .meeting-toolbar {
+    padding-bottom: max(9px, env(safe-area-inset-bottom));
+  }
+  .toast {
+    right: 12px;
+    bottom: 12px;
+    max-width: calc(100vw - 24px);
+  }
+}
+
+/* Narrow phones */
+@media (max-width: 380px) {
+  .topbar {
+    padding-inline: 10px;
+    gap: 4px;
+  }
+  .top-profile .online-dot {
+    display: none;
+  }
+  .hero-copy {
+    padding-inline: 16px;
+  }
+  .action-card {
+    padding: 12px;
+  }
+  .meeting-header {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .meeting-toolbar {
+    gap: 3px;
+  }
+  .control {
+    min-width: 39px;
+    padding-inline: 3px;
+  }
+  .toolbar-divider {
+    display: none;
+  }
+}
+
+/* Short landscape screens */
+@media (orientation: landscape) and (max-height: 550px) {
+  .auth-visual {
+    padding-block: 16px;
+  }
+  .auth-hero .hero-art {
+    display: none;
+  }
+  .meeting-header {
+    min-height: 52px;
+    padding-block: 6px;
+  }
+  .stage {
+    padding-block: 12px;
+  }
+  .meeting-toolbar {
+    padding-block: 6px;
+  }
+}
+
+/* Respect touch input and motion preferences */
+@media (pointer: coarse) {
+  .action-card,
+  .primary,
+  .secondary,
+  .nav-item {
+    min-height: 44px;
+  }
+  .board-tools button,
+  .icon-button {
+    min-width: 38px;
+    min-height: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
