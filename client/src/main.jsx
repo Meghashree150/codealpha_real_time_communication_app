@@ -79,7 +79,7 @@ function App() {
         {page === 'Overview' && <Dashboard user={session.user} onCreate={create} onJoin={() => setModal('join')}
           onViewAll={() => setPage('Meetings')} busy={busy} historyContent={<History items={history.slice(0, 3)} join={join} busy={busy}/>}/>}
         {page === 'Meetings' && <><div className="page-heading"><div className="eyebrow">WORKSPACE</div><h1>Meetings</h1><p>Rejoin rooms you have opened in this browser.</p></div><div className="inline-actions"><button className="primary" onClick={create} disabled={busy}><Plus size={18}/> Create meeting</button><button className="secondary" onClick={() => setModal('join')}><Link2 size={18}/> Join meeting</button></div><History items={history} join={join} busy={busy}/></>}
-        {page === 'Settings' && <><div className="page-heading"><div className="eyebrow">WORKSPACE</div><h1>Account settings</h1><p>Your current workspace account.</p></div><div className="settings-panel"><Avatar name={session.user.name}/><div><strong>{session.user.name}</strong><p>{session.user.email}</p></div></div><button className="secondary" onClick={signOut}><LogOut size={17}/> Sign out</button></>}
+        {page === 'Settings' && <><div className="page-heading"><div className="eyebrow">WORKSPACE</div><h1>Account settings</h1><p>Your current workspace account.</p></div><div className="settings-panel"><Avatar name={session.user.name}/><div><strong>{session.user.name}</strong><p>{session.user.email}</p></div></div><StorageNotice/><button className="secondary" onClick={signOut}><LogOut size={17}/> Sign out</button></>}
       </div>
     </main>
     {modal === 'join' && <JoinModal onClose={() => setModal('')} onJoin={join} busy={busy}/>}
@@ -115,9 +115,9 @@ function Auth({ onSuccess }) {
         {error && <div className="form-error" role="alert">{error}</div>}<button className="primary" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'} <ArrowRight size={17}/></button>
       </form><div className="switch">{mode === 'login' ? 'New to Real Time?' : 'Already have an account?'} <button onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(''); }}>{mode === 'login' ? 'Create account' : 'Sign in'}</button></div></div></div></div>;
 }
-function DemoNotice() {
+function StorageNotice() {
   const [notice, setNotice] = useState('');
   useEffect(() => { api('/public-config').then(data => setNotice(data.demoNotice)).catch(() => {}); }, []);
-  return notice ? <div className="demo-notice" role="status">{notice}</div> : null;
+  return notice ? <div className="settings-panel"><div><strong>Storage information</strong><p>{notice}</p></div></div> : null;
 }
-createRoot(document.getElementById('root')).render(<><DemoNotice/><App/></>);
+createRoot(document.getElementById('root')).render(<App/>);
