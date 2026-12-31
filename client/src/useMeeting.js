@@ -15,8 +15,32 @@ export function useMeeting(code, token) {
   const [fileError, setFileError] = useState('');
   const [filesLoading, setFilesLoading] = useState(false);
   const socket = useRef(null), media = useRef(null), screen = useRef(null);
+  const joined = useRef(false), boardPending = useRef(new Map()), retryBoard = useRef(null);
   const connections = useRef(new Map()), pending = useRef(new Map()), ice = useRef([]);
   const fail = useCallback(e => setError(e.message || String(e)), []);
+  const flushBoard = useCallback(() => {
+    const s = socket.current;
+    if (!s?.connected || !joined.current) return;
+    for (const [id, item] of boardPending.current) {
+      if (item.sending) continue;
+      item.sending = true;
+      s.timeout(20000).emit('board:stroke', item.stroke, (err, result) => {
+        if (!boardPending.current.has(id)) return;
+        item.sending = false;
+        if (err) {
+          if (!retryBoard.current) retryBoard.current = setTimeout(() => {
+            retryBoard.current = null; flushBoard();
+          }, 1500);
+        } else {
+          boardPending.current.delete(id);
+          if (result?.error) {
+            setStrokes(old => old.filter(stroke => stroke.id !== id));
+            fail(new Error(result.error));
+          }
+        }
+      });
+    }
+  }, [fail]);
   const refreshFiles = useCallback(async () => {
     setFilesLoading(true);
     try { setFiles((await api('/rooms/' + code + '/files', { token })).files); setFileError(''); return true; }
@@ -64,19 +88,29 @@ export function useMeeting(code, token) {
         const config = await api('/ice', { token });
         if (disposed) return;
         ice.current = config.iceServers;
-        const s = io({ auth: { token }, autoConnect: false });
+        const s = io({ auth: { token }, autoConnect: false, transports: ['websocket', 'polling'], tryAllTransports: true });
         socket.current = s;
         s.on('connect', () => {
           s.emit('room:join', code, async result => {
             if (disposed) return;
             if (result.error) { fail(new Error(result.error)); setStatus('Disconnected'); s.disconnect(); return; }
-            setStatus('Connected'); setStrokes(result.strokes || []); setMessages(result.messages || []);
+            joined.current = true;
+            setStatus('Connected');
+            setStrokes(() => {
+              const saved = result.strokes || [];
+              const ids = new Set(saved.map(stroke => stroke.id));
+              return [...saved, ...[...boardPending.current.values()].map(item => item.stroke).filter(stroke => !ids.has(stroke.id))].slice(-2000);
+            });
+            setMessages(result.messages || []);
+            flushBoard();
             refreshFiles();
             for (const p of result.peers) { try { await sendOffer(p.id, p.name); } catch (e) { fail(e); } }
           });
         });
         s.on('connect_error', e => { setStatus('Disconnected'); fail(e); });
         s.on('disconnect', () => {
+          joined.current = false;
+          for (const item of boardPending.current.values()) item.sending = false;
           setStatus('Reconnecting');
           for (const id of [...connections.current.keys()]) closePeer(id);
         });
@@ -147,6 +181,8 @@ export function useMeeting(code, token) {
     start();
     return () => {
       disposed = true;
+      joined.current = false;
+      clearTimeout(retryBoard.current); retryBoard.current = null; boardPending.current.clear();
       socket.current?.disconnect(); socket.current = null;
       for (const pc of connections.current.values()) pc.close();
       connections.current.clear(); pending.current.clear();
@@ -154,7 +190,7 @@ export function useMeeting(code, token) {
       screen.current?.getTracks().forEach(t => t.stop());
       media.current = null; screen.current = null;
     };
-  }, [code, token, fail, refreshFiles]);
+  }, [code, token, fail, refreshFiles, flushBoard]);
   const toggleDevice = async kind => {
     const update = kind === 'audio' ? setMic : setCamera;
     let track = media.current?.getTracks().find(t => t.kind === kind && t.readyState === 'live');
@@ -201,15 +237,10 @@ export function useMeeting(code, token) {
     } catch (e) { fail(e); }
   };
   const draw = stroke => {
-    if (!socket.current?.connected) { fail(new Error('Reconnect to the meeting to draw.')); return; }
     const segment = { ...stroke, id: crypto.randomUUID() };
+    boardPending.current.set(segment.id, { stroke: segment, sending: false });
     setStrokes(old => [...old, segment].slice(-2000));
-    socket.current.timeout(20000).emit('board:stroke', segment, (err, result) => {
-      if (err || result?.error) {
-        setStrokes(old => old.filter(s => s.id !== segment.id));
-        fail(new Error(result?.error || 'Drawing could not be saved. Check your connection.'));
-      }
-    });
+    flushBoard();
   };
   const clear = () => socket.current?.emit('board:clear');
   const sendMessage = text => new Promise((resolve, reject) => {

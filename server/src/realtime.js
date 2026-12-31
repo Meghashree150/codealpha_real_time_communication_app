@@ -66,6 +66,10 @@ export function attachRealtime(server, store, config) {
       if (!parsed.success) return reply({ error: 'Invalid drawing.' });
       const code = socket.data.room;
       queueBoard(code, async () => {
+        if (parsed.data.id) {
+          const room = await store.findRoom(code);
+          if (room?.strokes.some(s => s.id === parsed.data.id)) return;
+        }
         await store.stroke(code, parsed.data);
         io.to(code).emit('board:stroke', parsed.data);
       }).then(() => reply({ ok: true }), () => reply({ error: 'Could not save the drawing.' }));
